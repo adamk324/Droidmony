@@ -2,7 +2,7 @@
 name: Build
 on:
   push:
-    branches: [main]
+    branches: [main, mali]
     paths-ignore: ["**.md", ".github/ISSUE_TEMPLATE/**"]
   pull_request:
     paths-ignore: ["**.md", ".github/ISSUE_TEMPLATE/**"]
@@ -58,7 +58,7 @@ jobs:
       - name: App and tests
         id: app
         env:
-          VARIANT: ${{ inputs.variant }}
+          VARIANT: ${{ inputs.variant || (github.ref_name == 'mali' && 'debug') || 'release' }} # the branch mali is the one being tried on a phone
         run: |
           VARIANT=${VARIANT:-release} sh build.sh
           echo "sha256=$(sha256sum build/droidmony.apk | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
