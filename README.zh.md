@@ -18,7 +18,7 @@
 
 Droidmony可以在Android手机上启动HUAWEI原版的HarmonyOS 7。程序直接在手机的CPU上运行，内核的工作由Droidmony的运行时承担。除了Pura 70 Pro+的HarmonyOS，也可以运行MateBook Pro的桌面版HarmonyOS。
 
-> **仍在开发中。** 部分功能还无法使用，显示也存在一些问题。目前支持搭载Snapdragon芯片的手机；本分支正在试验支持Mali和Immortalis GPU。
+> **仍在开发中。** 部分功能还无法使用，显示也存在一些问题。目前支持搭载Snapdragon芯片的手机；Mali和Immortalis GPU正在试验中（[列表](docs/mali.md)）。
 
 ## 功能
 

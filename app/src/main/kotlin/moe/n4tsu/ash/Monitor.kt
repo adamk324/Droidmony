@@ -21,6 +21,7 @@ class Monitor(private val c: Context, private val id: String, private val frames
     private var since = SystemClock.elapsedRealtime(); private val took = java.util.concurrent.ConcurrentHashMap<Stage, Long>()
     @Volatile private var done = false; private var asked = 0L; @Volatile private var over = false
 
+    private val known = HashMap<String, String>()
     private var ticks = emptyMap<Int, Long>(); private var ticksAt = 0L; private var memory = 0L; private var memoryAt = 0L; private var last = Meter.Sample(); private var drawn = 0L; private var drawnAt = 0L; private var rx = 0L; private var tx = 0L; private var netAt = 0L; private var said = ""; private var slept = false
 
     private val power = Meter.Power(); private var chip = 0f; private var chipAt = 0L
@@ -37,7 +38,8 @@ class Monitor(private val c: Context, private val id: String, private val frames
     private fun round() {
         val now = SystemClock.elapsedRealtime(); val seen = overlay || now0() - File(run, "watch").lastModified() < 5000
         val pids = ArrayList<Int>(); var stage = phase; val starting = stage == Stage.INIT && !done; val names = ArrayList<String>()
-        if (seen || starting) for (p in File("/proc").list() ?: emptyArray()) { if (!p[0].isDigit()) continue; val w = Store.read(File("/proc/$p/cmdline")); if (!w.startsWith("msh\u0000")) continue; pids += p.toInt(); if (starting) w.split('\u0000').getOrNull(2)?.let { names += it.substringAfterLast('/') } }
+        if (seen || starting) { val there = (File("/proc").list() ?: emptyArray()).filter { it[0].isDigit() }; if (starting) known.clear() else known.keys.retainAll(there.toHashSet()) // while it starts, programs still change into others; afterwards each is looked at once
+            for (p in there) { val w = known.getOrPut(p) { Store.read(File("/proc/$p/cmdline")).let { if (it.startsWith("msh\u0000")) it.split('\u0000').getOrNull(2)?.substringAfterLast('/') ?: "" else NONE } }; if (w == NONE) continue; pids += p.toInt(); if (starting && w.isNotEmpty()) names += w } }
         if (stage == Stage.INIT) { // phase INIT stands for "HarmonyOS has been started": how far it is, its programs tell
             stage = if (recovery()) Stage.RECOVERY else Stage.of(names, frames() > 0, done)
             if (!done && frames() > 0 && now - asked > 2500) { asked = now; Thread { if (Store.shell(c, id, "param get bootevent.boot.completed", 5).text.trim() == "true") done = true }.start() }
@@ -50,6 +52,7 @@ class Monitor(private val c: Context, private val id: String, private val frames
         if (overlay) show(s)
     }
     private fun now0() = System.currentTimeMillis()
+    private companion object { const val NONE = "-" }
 
     private fun measure(now: Long, pids: List<Int>) {
         val f = frames(); val fps = if (drawnAt == 0L || f < drawn || now - drawnAt > 5000) 0f else (f - drawn) * 1000f / (now - drawnAt).coerceAtLeast(1); drawn = f; drawnAt = now

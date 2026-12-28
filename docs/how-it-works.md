@@ -22,6 +22,12 @@ The method is the one iDroid (github.com/tiann/iDroid) made known for Android on
 
 **Permissions the app asks for:** INTERNET, ACCESS_NETWORK_STATE, ACCESS_WIFI_STATE, READ_BASIC_PHONE_STATE, camera and microphone when they are used, and location, without which Android does not tell the name of the Wi-Fi. If location is refused, the network is shown under a stand-in name.
 
+**Who goes first** (`runtime/sys.cc`). Huawei's kernel holds back what is not seen by groups and gives the sound real time. Android leaves an app only nice values. init gives -20 to a dozen services and to appspawn, from which every app inherits it, so during the start advertising and push went before the home screen. Now a service that asks for less than -15 gets -5, an app begins at 0 and keeps what it asks for itself, and a driver's thread that is refused real time gets -15. Some Androids hold an app that is just starting to the larger cores, and all it starts stays there (on the Xiaomi 14 Ultra five of eight); the runtime takes all of them back.
+
+**Labels of files.** init labels everything in `/data` anew at each start unless a folder carries the hash of the rules it was labelled by (`security.sehash`). It is kept as `user.msh.sehash`; without it the start spent 20 seconds of one core on matching patterns.
+
+**Sound** (`protocol/pcm.h`, `native/screen.cc`). HarmonyOS' driver writes parts of 20 ms into shared memory, AAudio's callback takes them out. The stream is opened for low latency: otherwise a phone may choose the way made for saving power, which on the Xiaomi 14 Ultra takes 80 ms at once and is 150 ms long. That was more than lay ready, so each callback ran dry. Three parts lie ready; each time it runs dry one more, after a quiet minute one less. The log says at the end of each stream how often it ran dry.
+
 ## Containers
 Each container is a folder of its own in the app's files (`files/ID`: the firmware's files, HarmonyOS' data, its recovery program, its security chip's secrets) with its settings in `files/devices/ID.conf`. `Firmware.kt` makes it out of an update package: the images are read without mounting them (`native/image.cc`), Droidmony's own files (`tools/stage.sh`) are laid over them, the system calls of the C library are rewritten. The serial number is made up ("DRMY" and twelve characters); HarmonyOS makes its device number from it, so a change can end a login.
 
@@ -74,6 +80,7 @@ Time and time zone, battery and charging, Wi-Fi and mobile network with the arro
   * PanVK waits for fences from outside in `vkQueueSubmit`, on the CPU. While scrolling most pictures came 8.3 ms apart (120 Hz), 77 to 79 a second on the whole.
 * `vulkan.msh.so` (the front): buffers and fences of HarmonyOS as dma-bufs and sync files, swapchain images, formats.
 * **Order of overlapping triangles.** DDGR (HarmonyOS' renderer) counts the edges of its paths by reading the pixel it draws over. Huawei's GPU keeps their order by itself; Turnip is asked for it by the front, for every shader that reads its target.
+* **Copies without a width.** For the small versions of a picture DDGR halves the sides until both are 0, where Vulkan stops at 1: 150 x 1250 becomes 0 x 4 at the ninth step. Turnip counts the last column as 0 - 1, and the GPU writes 16384 pixels a row far behind the picture, hangs and takes HarmonyOS' screen with it. Moving the list of alarms in the clock did it, with old and new Mesa alike. The front makes such a side 1 (`vkCmdBlitImage` in `drivers/vulkan/icd.cc`).
 * **Frosted glass** is drawn with a blur built into Huawei's GPU (HPS). `drivers/vulkan/blur.h` does it with four small shaders.
 * The glass material library is looked up by a name without a leading slash; such names count from the root of HarmonyOS.
 * **Clock floor**: interface work is short bursts and the kernel's governor left the GPU at its lowest clock. While there is work, Turnip asks for at least 45 % of the highest one (`/vendor/etc/gpu_floor`).

@@ -55,6 +55,14 @@ class UpgradeTest {
         assertFailsWith<IOException> { Upgrade.run(box, null, "2.0", "new", 1, s, mine = new) }; assertEquals(2, Record.level(Record.read(c))); assertEquals("one", c.text("root/vendor/etc/fstab")); bad = false; assertTrue(Upgrade.run(box, null, "2.0", "new", 2, s, mine = new)); assertEquals(listOf(2, 3, 3), did); after(c); assertEquals(3, Record.level(Record.read(c)))
         assertEquals("2.0", assertFailsWith<Upgrade.Newer> { Upgrade.run(box, null, "1.0", "old", 3, s.take(1), mine = old) }.app); after(c); assertEquals(Upgrade.steps.indices.map { it + 1 }, Upgrade.steps.map { it.to }) }
 
+    /** The system names the PIN's host without its arguments. That entry goes, in new containers and in those of an older Droidmony; the rest of the list stays. DROIDMONY_INIT can name the firmware's real list. */
+    @Test fun pinHost() { val f = "system/etc/init/resource_schedule_service.cfg"; val list = "{\"jobs\":[{\"name\":\"boot\",\"cmds\":[\"mkdir /a\"]}],\"services\":[{\"name\":\"rss\",\"path\":[\"/system/bin/sa_main\",\"/r.json\"],\"once\":1},{\"name\":\"pin_auth_host\",\"path\":[\"/vendor/bin/hdf_devhost\"],\"writepid\":[\"/x\"]}]}"
+        fun check(t: String, from: String) { val was = Json.parse(from) as Map<*, *>; val now = Json.parse(t) as Map<*, *>; val gone = (was["services"] as List<*>).filterNot { it in (now["services"] as List<*>) }.map { (it as Map<*, *>)["name"] }; assertEquals(listOf<Any?>("pin_auth_host"), gone); assertEquals(was - "services", now - "services") }
+        val c = firmware("pin"); c.put("root/$f", list); Firmware.adjust(c, "phone", old); check(c.text("root/$f")!!, list); assertEquals(list, c.text("original/$f"))
+        c.put("root/$f", list); File(c, "original/$f").delete(); born(c, "old"); assertTrue(Upgrade.run(Upgrade.Box(c, "phone", conf("pin")), null, "1.1", "new", 1, mine = new)); check(c.text("root/$f")!!, list); assertEquals(list, c.text("original/$f"))
+        for (same in listOf("not a list", "{}", "{\"services\":[{\"name\":\"h\",\"path\":[\"/vendor/bin/hdf_devhost\",\"-i\",\"3\"]},{\"name\":\"n\"}]}")) assertEquals(same, Firmware.bare(same))
+        System.getenv("DROIDMONY_INIT")?.let { val r = File(it).readText(); check(Firmware.bare(r), r) } }
+
     /** The numbers of the driver hosts are in a file of the firmware that one of ours covers. */
     @Test fun computer() { fun list(n: Int, more: String = "") = "{\"services\":[{\"name\":\"h\",\"path\":[\"/vendor/bin/hdf_devhost\",\"$n\"]}$more]}"
         fun ours(x: String) = arrayOf("pc/chip_prod/etc/init/hdf_devhost.cfg" to "{}", "root/vendor/etc/init.msh.cfg" to list(0, ",{\"name\":\"$x\",\"path\":[\"/bin/$x\"]}"))

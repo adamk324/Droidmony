@@ -171,6 +171,7 @@ object Firmware {
         val musl = "system/lib/ld-musl-aarch64.so.1"; File(aside, musl).let { o -> if (!o.isFile) { val f = File(root, musl); o.parentFile.mkdirs(); val b = pristine(f.readBytes()); put(o, true) { it.write(b) } } }
         val (l, s) = library(File(aside, musl).readBytes(), numbers["entry"]!!.trim().removePrefix("0x").toLong(16), Regex("X\\((\\d+)\\)").findAll(numbers["calls"]!!).map { it.groupValues[1].toInt() }.toSet()); put(File(root, "$musl.stubs"), false) { it.write(s) }; put(File(root, musl), true) { it.write(l) }
         amend("vendor/etc/audio/audio_policy_config.xml") { sound(String(it)).toByteArray() }
+        amend("system/etc/init/resource_schedule_service.cfg") { bare(String(it)).toByteArray() }
         // the numbers of the driver hosts: in the firmware's file, which one of ours covers; a container without its original has them in the list made then
         if (kind == "pc") { val theirs = File(aside, "chip_prod/etc/init/hdf_devhost.cfg").let { if (it.isFile) it.readText() else before }; val f = way(hosts); if (theirs != null && f != null && f.isFile) { val b = hosts(theirs, f.readText()).toByteArray(); put(f, false) { it.write(b) } } }
         save(now)
@@ -202,6 +203,13 @@ object Firmware {
     /** Takes out the kinds of sound stream that msh's sound driver does not make. */
     fun sound(s: String): String { val dot = RegexOption.DOT_MATCHES_ALL; val m = Regex("<adapter name=\"primary\".*?</adapter>", dot).find(s) ?: return s; var p = m.value; val gone = Regex("<pipe name=\"(\\w+)\".*?</pipe>", dot).findAll(p).filter { Regex("FLAG_(FAST|LOWPOWER|VOIP)").containsMatchIn(it.value) }.map { it.groupValues[1] }.toList()
         for (n in gone) p = p.replace(Regex("\\s*<pipe name=\"$n\".*?</pipe>", dot), ""); p = Regex("supportPipes=\"([^\"]*)\"").replace(p) { "supportPipes=\"" + it.groupValues[1].split(',').filter { x -> x.trim() !in gone }.joinToString(",") + "\"" }; return s.substring(0, m.range.first) + p + s.substring(m.range.last + 1) }
+
+    /**
+     * One of the system's lists names the PIN's host again, with its program but without number and name. In the firmware the full entry is read after it; ours (init.msh.cfg) is read before,
+     * so the host was started without arguments and ended at once: no password could be set. Such entries go. Anything else stays as it is.
+     */
+    @Suppress("UNCHECKED_CAST") fun bare(s: String): String { val d = try { Json.parse(s) as Map<String, Any?> } catch (e: Exception) { return s }; val all = d["services"] as? List<Map<String, Any?>> ?: return s
+        val left = all.filterNot { x -> (x["path"] as? List<*>)?.let { it.size == 1 && (it[0] as? String)?.endsWith("/hdf_devhost") == true } == true }; return if (left.size == all.size) s else Json.write(LinkedHashMap(d).also { it["services"] = left }) }
 
     /** The driver hosts have other numbers in every firmware. */
     @Suppress("UNCHECKED_CAST") fun hosts(theirs: String, ours: String): String { val fw = ((Json.parse(theirs) as Map<String, Any?>)["services"] as List<Map<String, Any?>>).associateBy { it["name"] as String }; val d = LinkedHashMap(Json.parse(ours) as Map<String, Any?>)

@@ -10,8 +10,8 @@ The app shows the full list with all texts under Settings › Licenses, from `ap
 | OpenHarmony: HUKS, PIN and user authentication drivers. Fetched when building, changed by `chip/msh.patch`; the results are in the app | `chip/` | Apache 2.0 |
 | OpenHarmony: HDF's `hdi-gen` and the bounds checking functions, fetched when building; a tool and headers for the row above | `chip/gen.sh` | BSD 3-Clause; Mulan PSL v2 |
 | LLVM's libc++ 15.0.7, headers, fetched when building | `chip/fetch.sh` | Apache 2.0 with LLVM exceptions |
-| Mesa 26.3.0-devel (Turnip, zink, EGL). Built from a checkout, changed by `drivers/mesa/mesa.patch`; the results are in the app | `drivers/mesa/` | MIT; some files BSD, Boost or CC0: `app/src/main/assets/licenses/mesa.txt` |
-| Mesa 26.3.0-devel (PanVK) with the patches of panvk-kbase-android, both fetched when building; the result is in the app | `drivers/mali/` | MIT; the declarations of Arm's kernel driver in them GPL 2.0 with the syscall note |
+| Mesa 27.0.0-devel (Turnip, zink, EGL). Built from a checkout, changed by `drivers/mesa/mesa.patch`; the results are in the app | `drivers/mesa/` | MIT; some files BSD, Boost or CC0: `app/src/main/assets/licenses/mesa.txt` |
+| Mesa 26.3.0-devel (PanVK), with the patches of panvk-kbase-android, both fetched when building; the result is in the app | `drivers/mali/` | MIT; the declarations of Arm's kernel driver in them GPL 2.0 with the syscall note |
 | Material Symbols, the icons | `app/src/main/res/drawable/` | Apache 2.0, Google |
 | The Android robot, changed: the app's icon | `app/src/main/res/drawable/front.xml`, `docs/header.svg`, `docs/social.svg` and `.png` | CC BY 3.0, Google |
 | HarmonyOS Sans, the lettering in the header and the preview (outlines; the font itself is not included) | `docs/header.svg`, `docs/social.svg` and `.png` | HarmonyOS Sans Fonts License Agreement, Huawei Device Co., Ltd. |

@@ -27,16 +27,18 @@ static void stamp(AudioTimeStampVdi*t){ timespec x; clock_gettime(CLOCK_MONOTONI
 #include "pcm.h"
 // ---- playback ----
 template<class...A> static i32 yes(A...){ return OK; } template<class...A> static i32 no(A...){ return NOSUP; }
-struct Render:IAudioRenderVdi { pthread_mutex_t m; Pcm pcm; AudioSampleAttributesVdi at; float vol=1,speed=1; bool mute=false,run=false,paused=false; i64 retry=0; AudioChannelModeVdi mode=AUDIO_VDI_CHANNEL_NORMAL; u64 frames=0; u8*tmp=nullptr; u32 ntmp=0; i64 clock=0; u32 id; };
+struct Render:IAudioRenderVdi { pthread_mutex_t m; Pcm pcm; AudioSampleAttributesVdi at; float vol=1,speed=1; bool mute=false,run=false,paused=false; i64 retry=0; AudioChannelModeVdi mode=AUDIO_VDI_CHANNEL_NORMAL; u64 frames=0; u8*tmp=nullptr; u32 ntmp=0; i64 clock=0; u32 id; i32 who=0; };
 #define R ((Render*)s)
 struct Lock{ pthread_mutex_t*m; Lock(pthread_mutex_t&x):m(&x){ pthread_mutex_lock(m); } ~Lock(){ pthread_mutex_unlock(m); } };
 static const u8*gain(Render*r,const int8_t*f,u32 n){ float v=r->mute?0:r->vol; if(v>=.9999f)return (const u8*)f; if(r->ntmp<n){ free(r->tmp); r->tmp=(u8*)malloc(n); r->ntmp=r->tmp?n:0; if(!r->tmp)return (const u8*)f; } u8*o=r->tmp; if(v<=0){ memset(o,0,n); return o; }
   switch(r->at.format){ case AUDIO_VDI_FORMAT_TYPE_PCM_16_BIT: for(u32 i=0;i<n/2;i++)((int16_t*)o)[i]=(int16_t)(((const int16_t*)f)[i]*v); break; case AUDIO_VDI_FORMAT_TYPE_PCM_32_BIT: { i64 k=(i64)(v*65536); for(u32 i=0;i<n/4;i++)((i32*)o)[i]=(i32)((((const i32*)f)[i]*k)>>16); break; }
     case AUDIO_VDI_FORMAT_TYPE_PCM_FLOAT: for(u32 i=0;i<n/4;i++)((float*)o)[i]=((const float*)f)[i]*v; break;
     case AUDIO_VDI_FORMAT_TYPE_PCM_24_BIT: for(u32 i=0;i+3<=n;i+=3){ const u8*q=(const u8*)f+i; i32 x=(i32)((u32)q[0]<<8|(u32)q[1]<<16|(u32)q[2]<<24)>>8; x=(i32)(x*v); o[i]=(u8)x; o[i+1]=(u8)(x>>8); o[i+2]=(u8)(x>>16); } break; default: return (const u8*)f; } return o; }
-static i32 r_frame(IAudioRenderVdi*s,const int8_t*f,u32 n,u64*done){ if(!s||!f||!done)return INVAL; Lock l(R->m); if(!R->run)return FAIL; u32 fb=R->at.channelCount*bytes_of(R->at.format),c=n/fb; if(R->pcm.fd<0&&!R->paused&&ns()>R->retry&&!R->pcm.open_(R->at))R->retry=ns()+500000000; bool ok=R->pcm.fd>=0&&R->pcm.write(gain(R,f,c*fb),c);
+// The thread that brings the sound has 40 ms for each part; Huawei's kernel gives it real time, which Android does not give to an app: then before all the others
+static void first(Render*r){ i32 t=(i32)syscall(SYS_gettid); if(r->who!=t){ r->who=t; syscall(SYS_setpriority,0,0,-15); } }
+static i32 r_frame(IAudioRenderVdi*s,const int8_t*f,u32 n,u64*done){ if(!s||!f||!done)return INVAL; Lock l(R->m); if(!R->run)return FAIL; first(R); u32 fb=R->at.channelCount*bytes_of(R->at.format),c=n/fb; if(R->pcm.fd<0&&!R->paused&&ns()>R->retry&&!R->pcm.open_(R->at))R->retry=ns()+500000000; bool ok=R->pcm.fd>=0&&R->pcm.write(gain(R,f,c*fb),c);
   if(!ok){ R->pcm.shut(); i64 t=ns(); if(R->retry<t)R->retry=t+500000000; /* open it anew in half a second instead of staying silent */ if(R->clock<t-200000000)R->clock=t; R->clock+=(i64)c*1000000000/R->at.sampleRate; until(R->clock); } R->frames+=c; *done=n; return OK; }   // without a card time still passes
-static i32 r_latency(IAudioRenderVdi*s,u32*ms){ if(!s||!ms)return INVAL; *ms=R->pcm.rate?(R->pcm.buffer*1000/R->pcm.rate)+12:60; return OK; }
+static i32 r_latency(IAudioRenderVdi*s,u32*ms){ if(!s||!ms)return INVAL; *ms=R->pcm.delay(); return OK; }
 static i32 r_pos(IAudioRenderVdi*s,u64*f,AudioTimeStampVdi*t){ if(!s||!f||!t)return INVAL; u32 d=R->pcm.queued(); *f=R->frames>d?R->frames-d:0; stamp(t); return OK; }
 static i32 r_start(IAudioRenderVdi*s){ if(!s)return INVAL; i64 t0=ns(); Lock l(R->m); if(R->run)return OK; R->frames=0; i64 t1=ns(); if(R->pcm.fd<0)R->pcm.open_(R->at); R->run=true; R->paused=false; LOG(5,"render %{public}u starts, card %{public}d, lock %{public}d us, open %{public}d us",R->id,R->pcm.fd>=0,(int)((t1-t0)/1000),(int)((ns()-t1)/1000)); return OK; }
 static void quiet(Render*r){ if(r->pcm.fd>=0){ r->pcm.drop(); r->pcm.shut(); } }
