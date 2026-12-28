@@ -14,7 +14,7 @@ import moe.n4tsu.ash.R
 import droidmony.*
 import kotlinx.coroutines.*
 
-private const val SOURCE = "https://github.com/NarYuki/Droidmony"
+private const val SOURCE = "https://github.com/adamk324/Droidmony" // of this app, with the port to Mali; the original is github.com/NarYuki/Droidmony
 private fun text(c: Context, f: String) = c.assets.open("licenses/$f").use { it.readBytes().decodeToString() }
 private var read: List<Parts>? = null
 private fun parts(c: Context) = read ?: Licences.read(text(c, "list.txt")).also { read = it }
