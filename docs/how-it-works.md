@@ -64,6 +64,13 @@ Time and time zone, battery and charging, Wi-Fi and mobile network with the arro
 * Developer options: the mode is kept by `chip/teec.c`. Use wireless debugging, there is no USB for HarmonyOS here; a session of `hdc` has not been tried.
 
 ## The GPU
+* **Mali** (`drivers/mali/`): PanVK on `/dev/mali0`, chosen by the front where there is no `/dev/kgsl-3d0`. Tried on one phone only, a Xiaomi 15T Pro (MT6991, Immortalis-G925, Android 17, kernel 6.6), for minutes, not days. What was different there:
+  * The display's fences come from the driver's kernel queues (`drivers/kbase.h`), 0.14 ms for a pair (`tests/kbase.cc`).
+  * MediaTek's allocator puts two files of its own before the picture's memory; the first one is not it (`native/screen.cc`).
+  * Its memory may be uncached, and one atomic operation in it (the lock of the table behind a picture) ended in an SError and a kernel panic: the whole phone restarted. No atomics in the memory of pictures, and Mali phones ask for cached buffers.
+  * HarmonyOS' C library has no `pthread_cancel`; a driver that names it is not loaded (`drivers/mali/libc.c`).
+  * A shader of HarmonyOS reads a constant table out of range; `drivers/mali/mali.patch` keeps the read inside.
+  * PanVK waits for fences from outside in `vkQueueSubmit`, on the CPU. While scrolling most pictures came 8.3 ms apart (120 Hz), 77 to 79 a second on the whole.
 * `vulkan.msh.so` (the front): buffers and fences of HarmonyOS as dma-bufs and sync files, swapchain images, formats.
 * **Order of overlapping triangles.** DDGR (HarmonyOS' renderer) counts the edges of its paths by reading the pixel it draws over. Huawei's GPU keeps their order by itself; Turnip is asked for it by the front, for every shader that reads its target.
 * **Frosted glass** is drawn with a blur built into Huawei's GPU (HPS). `drivers/vulkan/blur.h` does it with four small shaders.
