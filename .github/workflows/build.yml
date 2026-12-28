@@ -7,6 +7,12 @@ on:
   pull_request:
     paths-ignore: ["**.md", ".github/ISSUE_TEMPLATE/**"]
   workflow_dispatch:
+    inputs:
+      variant:
+        description: "debug: one whose files adb can read (run-as), for looking for faults"
+        type: choice
+        options: [release, debug]
+        default: release
   workflow_call:
     inputs:
       cache:
@@ -51,8 +57,10 @@ jobs:
           cache: ${{ inputs.cache }}
       - name: App and tests
         id: app
+        env:
+          VARIANT: ${{ inputs.variant }}
         run: |
-          sh build.sh
+          VARIANT=${VARIANT:-release} sh build.sh
           echo "sha256=$(sha256sum build/droidmony.apk | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - name: Licences of the libraries
         run: sh tools/licenses.sh
