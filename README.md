@@ -18,7 +18,7 @@
 
 Droidmony starts HUAWEI's own HarmonyOS 7 on your Android phone. Its programs run directly on the phone's CPU, and Droidmony's runtime takes the kernel's place. Besides the HarmonyOS of the Pura 70 Pro+, it also runs the desktop one of the MateBook Pro.
 
-> **Work in progress.** Expect rough edges. Only Snapdragon phones are supported for now.
+> **Work in progress.** Expect rough edges. Snapdragon phones are supported; Mali and Immortalis GPUs are on trial in this fork.
 
 ## What it can do
 
@@ -34,7 +34,7 @@ Droidmony starts HUAWEI's own HarmonyOS 7 on your Android phone. Its programs ru
 
 These are the next things to work on, in no fixed order. Help is welcome.
 
-- **GPUs other than Adreno.** The graphics driver only knows Qualcomm's Adreno, so phones with Mali, Immortalis, Xclipse or PowerVR cannot run HarmonyOS yet.
+- **GPUs other than Adreno and Mali.** Phones with Xclipse or PowerVR cannot run HarmonyOS yet, nor can Mali GPUs older than G310, G510 and G710.
 - **Downloads from AppGallery.** It asks for a certificate that only HUAWEI's own devices carry. Signing in with a HUAWEI ID works, and `.hap` files can be installed from Droidmony.
 - **Calls and SMS.** The SIM's status is shown, but HarmonyOS cannot use it to call or text.
 - **Bluetooth, NFC and location.**
@@ -51,7 +51,7 @@ These are the next things to work on, in no fixed order. Help is welcome.
 
 Each HarmonyOS process is an ordinary Linux process inside the app. What Android's kernel lacks, and the system calls an app may not make, are handled by Droidmony's runtime.
 
-Graphics go to the phone's GPU through Mesa's Turnip driver, with a layer added for HarmonyOS. Drivers of Droidmony's own connect the display, touch, sound, video, cameras, Wi-Fi and SIM to Android.
+Graphics go to the phone's GPU through Mesa's Turnip driver (Adreno) or PanVK (Mali), with a layer added for HarmonyOS. Drivers of Droidmony's own connect the display, touch, sound, video, cameras, Wi-Fi and SIM to Android.
 
 More in [docs/how-it-works.md](docs/how-it-works.md).
 
@@ -81,3 +81,5 @@ The Android robot is reproduced or modified from work created and shared by Goog
 ## Acknowledgements
 
 Droidmony was inspired by [iDroid](https://github.com/tiann/iDroid). Our heartfelt thanks to its authors.
+
+The port to Mali GPUs is by [adamk324](https://github.com/adamk324). It builds on Mesa's PanVK and on the patches of [panvk-kbase-android](https://github.com/zenithblue-oss/panvk-kbase-android) for Arm's kernel driver.

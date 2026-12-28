@@ -519,6 +519,7 @@
     <string name="license_droidmony">Droidmony是开源软件，以GNU Affero General Public License v3.0发布。您可以在遵守许可证条款的前提下自由使用、修改和分发。本软件不提供任何担保。</string>
     <string name="licenses_inside_the_app">应用中包含的组件</string>
     <string name="license_mesa">用GPU绘制HarmonyOS画面的驱动程序。使用了为Droidmony修改的Turnip、PanVK、zink、EGL和OpenGL ES。</string>
+    <string name="license_panvk_kbase">让Mesa的PanVK在搭载Mali GPU的手机的内核驱动上运行的补丁。</string>
     <string name="license_openharmony_huks">保管HarmonyOS密钥的组件，已为Droidmony修改。</string>
     <string name="license_openharmony_drivers_peripheral">处理PIN和用户身份验证的组件，已为Droidmony修改。</string>
     <string name="license_openharmony_drivers_interface">定义HarmonyOS调用驱动程序的方式，也使用了音频驱动的头文件。</string>
