@@ -2,6 +2,10 @@
 
 **The Immortalis-G925 works: tested by [adamk324](https://github.com/adamk324) on their own Xiaomi 15T Pro.** It is the only Mali phone tried so far (state 2026-12-28). The others below are expectations, not promises. If you try one, please report it, whether it works or not.
 
+![HarmonyOS 7 on the Xiaomi 15T Pro: setup guide, home screen, editing it, a panel over it, settings](mali-g925.jpg)
+
+*Taken on that phone on 2026-12-28. The name of the Wi-Fi is painted over.*
+
 To find your GPU: Android's settings name the chip under "About phone", and Droidmony shows it on the page "Requirements".
 
 ## Works, tested

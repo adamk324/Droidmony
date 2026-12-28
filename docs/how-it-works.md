@@ -70,6 +70,7 @@ Time and time zone, battery and charging, Wi-Fi and mobile network with the arro
   * Its memory may be uncached, and one atomic operation in it (the lock of the table behind a picture) ended in an SError and a kernel panic: the whole phone restarted. No atomics in the memory of pictures, and Mali phones ask for cached buffers.
   * HarmonyOS' C library has no `pthread_cancel`; a driver that names it is not loaded (`drivers/mali/libc.c`).
   * A shader of HarmonyOS reads a constant table out of range; `drivers/mali/mali.patch` keeps the read inside.
+  * What moved showed pieces of the picture before, 16 pixels wide: a line of a cache, 64 bytes. The kernel driver lets every import share caches with the CPU, and the display reads memory only. Buffers for the screen are imported without that. In 60 pictures of a panel being dragged a count found 14088 such places before and 195 after, up to 3473 and 5 in one picture; the rest are letters that the count takes for them.
   * PanVK waits for fences from outside in `vkQueueSubmit`, on the CPU. While scrolling most pictures came 8.3 ms apart (120 Hz), 77 to 79 a second on the whole.
 * `vulkan.msh.so` (the front): buffers and fences of HarmonyOS as dma-bufs and sync files, swapchain images, formats.
 * **Order of overlapping triangles.** DDGR (HarmonyOS' renderer) counts the edges of its paths by reading the pixel it draws over. Huawei's GPU keeps their order by itself; Turnip is asked for it by the front, for every shader that reads its target.
