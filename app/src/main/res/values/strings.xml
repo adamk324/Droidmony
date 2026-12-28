@@ -25,7 +25,7 @@
     <string name="free_space">Free space</string>
     <!-- %1$s: free space, like 20 GB; %2$s: space that is needed -->
     <string name="needs">%1$s · needs %2$s</string>
-    <string name="only_adreno_and_mali_are_supported">HarmonyOS can only draw its screen on Adreno (Snapdragon) and newer Mali or Immortalis GPUs, from Mali-G310, G510 and G710 on.</string>
+    <string name="only_adreno_and_mali_are_supported">HarmonyOS can only draw its screen on Adreno (Snapdragon) and newer Mali or Immortalis GPUs, from Mali-G310, G610 and G710 on.</string>
     <string name="linux_4_19_or_newer">Linux 4.19 or newer is needed.</string>
     <!-- %1$s: a size, like 7 GB -->
     <string name="creating_a_container_takes_make">Creating a container takes %1$s. Make some space first.</string>

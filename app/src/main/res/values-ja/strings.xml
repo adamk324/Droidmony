@@ -21,7 +21,7 @@
     <string name="needs_4_19_or_newer">%1$s（必要: 4.19以上）</string>
     <string name="free_space">空き容量</string>
     <string name="needs">%1$s（必要: %2$s以上）</string>
-    <string name="only_adreno_and_mali_are_supported">HarmonyOSの画面を表示できるのは、Adreno（Snapdragon）と、Mali-G310・G510・G710以降のMali・ImmortalisのGPUだけです。</string>
+    <string name="only_adreno_and_mali_are_supported">HarmonyOSの画面を表示できるのは、Adreno（Snapdragon）と、Mali-G310・G610・G710以降のMali・ImmortalisのGPUだけです。</string>
     <string name="linux_4_19_or_newer">カーネル4.19以上が必要です。</string>
     <string name="creating_a_container_takes_make">コンテナの作成には%1$sの空きが必要です。先に空きを増やしてください。</string>
     <string name="lift_the_battery_limit">電池の制限を外す</string>

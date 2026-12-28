@@ -1,4 +1,4 @@
-// A clock of our own for fences on Arm's Mali driver (/dev/mali0, "kbase", GPUs with a command stream frontend: Mali-G310, G510, G710 and later).
+// A clock of our own for fences on Arm's Mali driver (/dev/mali0, "kbase", GPUs with a command stream frontend: Mali-G310, G610, G710 and later).
 // The kernel's own small queues ("KCPU") wait for a number in shared memory and then finish a sync file, which Android and the GPU understand like any other.
 // Queued: "wait until the number is at least SEQ", "finish this fence". We raise the number and tell the driver to look. Interface: Linux' uapi of mali_kbase (GPL-2.0 WITH Linux-syscall-note), written down here as far as it is used.
 #pragma once

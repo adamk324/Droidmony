@@ -21,7 +21,7 @@
     <string name="needs_4_19_or_newer">%1$s（需要：4.19或更高版本）</string>
     <string name="free_space">可用空间</string>
     <string name="needs">%1$s（需要：至少%2$s）</string>
-    <string name="only_adreno_and_mali_are_supported">只有Adreno（Snapdragon）以及Mali-G310、G510、G710及更新的Mali、Immortalis GPU才能显示HarmonyOS的画面。</string>
+    <string name="only_adreno_and_mali_are_supported">只有Adreno（Snapdragon）以及Mali-G310、G610、G710及更新的Mali、Immortalis GPU才能显示HarmonyOS的画面。</string>
     <string name="linux_4_19_or_newer">需要4.19或更高版本的内核。</string>
     <string name="creating_a_container_takes_make">创建容器需要%1$s可用空间。请先释放空间。</string>
     <string name="lift_the_battery_limit">解除电池限制</string>
