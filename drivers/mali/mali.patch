@@ -1,0 +1,30 @@
+diff --git a/src/panfrost/vulkan/panvk_vX_nir_lower_descriptors.c b/src/panfrost/vulkan/panvk_vX_nir_lower_descriptors.c
+index 64b7169..502c873 100644
+--- a/src/panfrost/vulkan/panvk_vX_nir_lower_descriptors.c
++++ b/src/panfrost/vulkan/panvk_vX_nir_lower_descriptors.c
+@@ -1442,6 +1442,25 @@ lower_load_constant(nir_builder *b, nir_intrinsic_instr *intr,
+     */
+    nir_def *offset =
+       nir_iadd_imm(b, intr->src[0].ssa, nir_intrinsic_base(intr));
++
++   /* msh: keep the read inside the table. HarmonyOS' shaders have reads whose
++    * index is out of range, for instance -1 (or a load that was moved out of
++    * the condition guarding it). The offset is widened to 64 bits without its
++    * sign below, so that one landed 4 GiB behind the shader: an MMU fault,
++    * the queue group is lost and HarmonyOS' renderer ends with it. What such
++    * a read gives does not matter, that it does not fault does.
++    */
++   if (!nir_src_is_const(intr->src[0])) {
++      const uint32_t bytes = intr->def.num_components * intr->def.bit_size / 8;
++      const uint32_t mul = MIN2(nir_intrinsic_align_mul(intr), 16);
++      const uint32_t rest = nir_intrinsic_align_offset(intr) % mul;
++      const uint32_t total = b->shader->constant_data_size;
++      uint32_t last = total > bytes ? total - bytes : 0;
++
++      last = last >= rest ? (last - rest) / mul * mul + rest : 0;
++      offset = nir_umin(b, offset, nir_imm_intN_t(b, last, offset->bit_size));
++   }
++
+    nir_def *base = PAN_ARCH >= 9
+                       ? nir_load_constant_base_ptr(b, 1, 64)
+                       : load_sysval(b, common, 64, constant_data);
